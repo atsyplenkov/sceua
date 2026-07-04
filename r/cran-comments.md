@@ -1,7 +1,7 @@
 ## Test environments
 
 * local Arch Linux, R 4.6.0 (release) with `--as-cran`
-* Winbuilder (R-devel, Windows Server 2022 x64)
+* Winbuilder: R-oldrelease 4.5.3 (ucrt), Windows Server 2022 x64
 * GitHub Actions: macOS-latest, windows-latest, ubuntu-latest (release, oldrel-1)
   via `r-lib/actions/check-r-package@v2`
 
