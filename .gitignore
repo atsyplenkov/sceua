@@ -3,4 +3,5 @@ data/
 r/src/rust/rust
 docs/**
 .pi/
-AGENTS.md
+
+*.tar.gz
