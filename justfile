@@ -34,6 +34,20 @@ test-rs:
 build-rs-release:
     cargo build -p sceua --release --locked
 
+# Build R package for release
+build-r-release:
+    #!/usr/bin/env bash
+    set -euxo pipefail
+    cp r/src/rust/Cargo.toml r/src/rust/Cargo.toml.bak
+    cleanup() {
+        mv r/src/rust/Cargo.toml.bak r/src/rust/Cargo.toml
+        rm -rf r/src/rust/rust r/src/rust/vendor r/src/.cargo
+    }
+    trap cleanup EXIT
+    cd r && Rscript bootstrap.R
+    cd ..
+    R CMD build r
+
 # Run Rust benchmarks for the core SCE-UA crate
 rust-bench:
     cargo bench -p sceua
