@@ -3,7 +3,7 @@
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/atsyplenkov/sceua/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/atsyplenkov/sceua/actions/workflows/R-CMD-check.yaml)
 [![Check CRAN
-status](https://github.com/atsyplenkov/sceua/actions/workflows/CRAN-checks.yaml/badge.svg)](https://github.com/atsyplenkov/sceua/actions/workflows/CRAN-checks.yaml)
+status](https://github.com/atsyplenkov/sceua/actions/workflows/cran-checks.yaml/badge.svg)](https://github.com/atsyplenkov/sceua/actions/workflows/cran-checks.yaml)
 <!-- badges: end -->
 
 `sceua` provides R bindings to a Rust implementation of the Shuffled Complex
