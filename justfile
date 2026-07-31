@@ -134,6 +134,7 @@ install-r:
     cd ..
     R CMD build r
     R CMD INSTALL sceua_*.tar.gz
+    rm -rf sceua_*.tar.gz
 
 # Render the documentation website (syncs the Rust README first)
 render:
