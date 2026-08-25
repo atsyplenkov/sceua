@@ -178,7 +178,8 @@ write_toml(new_cargo_toml, cargo_path)
 
 info("Vendoring Rust dependencies")
 unlink("src/.cargo", recursive = TRUE)
-unlink(file.path("src/rust", "Cargo.lock"))
+# Keep Cargo.lock so `rextendr::vendor_crates()` can run `cargo vendor --locked`
+# against the committed dependency set instead of regenerating compatible versions.
 unlink(file.path("src/rust", "vendor"), recursive = TRUE)
 unlink(file.path("src/rust", "vendor.tar.xz"))
 unlink(file.path("src/rust", "vendor-config.toml"))
