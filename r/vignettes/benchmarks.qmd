@@ -59,18 +59,24 @@ package on the same problem.
 ```{r benchmark-setup, eval = benchmark_packages_available}
 #| code-fold: true
 silent_rtop <- function(...) {
-  utils::capture.output(
-    res <- rtop::sceua(...),
-    type = "output"
-  )
+  path <- tempfile()
+  sink(path)
+  on.exit({
+    sink()
+    unlink(path)
+  })
+  res <- rtop::sceua(...)
   res$value
 }
 
 silent_soilhyp <- function(...) {
-  utils::capture.output(
-    res <- SoilHyP::SCEoptim(...),
-    type = "output"
-  )
+  path <- tempfile()
+  sink(path)
+  on.exit({
+    sink()
+    unlink(path)
+  })
+  res <- SoilHyP::SCEoptim(...)
   res$value
 }
 
