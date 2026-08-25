@@ -30,43 +30,75 @@ fn sceua_minimize(
     let call_error: Rc<RefCell<Option<Error>>> = Rc::new(RefCell::new(None));
     let call_error_clone = call_error.clone();
     let mut objective = move |x: &[f64]| -> f64 {
+        // Call positionally so objectives like `function(par) ...` work.
         let x_robj = Robj::from(x.to_vec());
-        match rfun.call(pairlist!(x = x_robj)) {
-            Ok(value) => value
-                .as_real()
-                .unwrap_or_else(|| value.as_integer().map_or(f64::NAN, |v| v as f64)),
-            Err(error) => {
-                if call_error_clone.borrow().is_none() {
-                    *call_error_clone.borrow_mut() = Some(error);
+        match rfun.call(pairlist!(x_robj)) {
+            Ok(value) => match scalar_objective_value(&value) {
+                Some(v) => v,
+                None => {
+                    store_call_error(
+                        &call_error_clone,
+                        Error::Other("`fn` must return a single numeric value.".into()),
+                    );
+                    f64::NAN
                 }
+            },
+            Err(error) => {
+                store_call_error(&call_error_clone, error);
                 f64::NAN
             }
         }
     };
 
     let config = Config {
-        max_evaluations: max_evaluations as usize,
-        kstop: kstop as usize,
+        max_evaluations: to_usize(max_evaluations, "max_evaluations")?,
+        kstop: to_usize(kstop, "kstop")?,
         pcento,
-        seed: seed as i64,
-        complexes: complexes as usize,
-        points_per_complex: points_per_complex.map(|v| v as usize),
-        simplex_size: simplex_size.map(|v| v as usize),
-        evolution_steps: evolution_steps.map(|v| v as usize),
-        min_complexes: min_complexes.map(|v| v as usize),
+        seed: i64::from(seed),
+        complexes: to_usize(complexes, "complexes")?,
+        points_per_complex: optional_usize(points_per_complex, "points_per_complex")?,
+        simplex_size: optional_usize(simplex_size, "simplex_size")?,
+        evolution_steps: optional_usize(evolution_steps, "evolution_steps")?,
+        min_complexes: optional_usize(min_complexes, "min_complexes")?,
         include_initial,
         initial_point,
         parameter_epsilon,
     };
 
-    let result = minimize(&mut objective, &lower, &upper, config)
-        .map_err(|error| Error::Other(error.to_string()))?;
-
+    let result = minimize(&mut objective, &lower, &upper, config);
+    // Prefer the original R callback error over a generic non-finite-objective
+    // failure produced after the callback returned NaN as a sentinel.
     if let Some(error) = call_error.borrow_mut().take() {
         return Err(error);
     }
+    let result = result.map_err(|error| Error::Other(error.to_string()))?;
 
     Ok(result_to_robj(result))
+}
+
+fn store_call_error(slot: &Rc<RefCell<Option<Error>>>, error: Error) {
+    if slot.borrow().is_none() {
+        *slot.borrow_mut() = Some(error);
+    }
+}
+
+fn to_usize(value: i32, name: &str) -> Result<usize> {
+    usize::try_from(value).map_err(|_| {
+        Error::Other(format!(
+            "`{name}` must be a non-negative integer, got {value}."
+        ))
+    })
+}
+
+fn optional_usize(value: Option<i32>, name: &str) -> Result<Option<usize>> {
+    value.map(|v| to_usize(v, name)).transpose()
+}
+
+fn scalar_objective_value(value: &Robj) -> Option<f64> {
+    if let Some(v) = value.as_real() {
+        return Some(v);
+    }
+    value.as_integer().map(f64::from)
 }
 
 fn result_to_robj(result: OptimizationResult) -> Robj {

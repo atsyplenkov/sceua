@@ -22,6 +22,21 @@ test_that("sceua converges on a two-dimensional sphere", {
   expect_true(is.data.frame(result$history))
 })
 
+test_that("sceua calls objectives positionally regardless of argument name", {
+  set.seed(1969)
+  result <- sceua(
+    fn = function(par) sum(par^2),
+    lower = c(-5, -5),
+    upper = c(5, 5),
+    max_evaluations = 5000L,
+    kstop = 5L,
+    pcento = 1e-8,
+    complexes = 5L
+  )
+
+  expect_lt(result$value, 1e-6)
+})
+
 test_that("sceua passes extra arguments to the objective", {
   set.seed(1969)
   fn <- function(x, target) sum((x - target)^2)
@@ -35,6 +50,40 @@ test_that("sceua passes extra arguments to the objective", {
   )
 
   expect_lt(sum((result$par - c(1, 2))^2), 1e-2)
+})
+
+test_that("sceua preserves objective errors", {
+  expect_error(
+    sceua(
+      fn = function(x) stop("objective exploded", call. = FALSE),
+      lower = c(-1, -1),
+      upper = c(1, 1),
+      max_evaluations = 10L
+    ),
+    "objective exploded"
+  )
+})
+
+test_that("sceua rejects non-scalar and non-numeric objective results", {
+  expect_error(
+    sceua(
+      fn = function(x) c(sum(x^2), 1),
+      lower = c(-1, -1),
+      upper = c(1, 1),
+      max_evaluations = 10L
+    ),
+    "single numeric value"
+  )
+
+  expect_error(
+    sceua(
+      fn = function(x) "not numeric",
+      lower = c(-1, -1),
+      upper = c(1, 1),
+      max_evaluations = 10L
+    ),
+    "single numeric value"
+  )
 })
 
 test_that("sceua validates bound lengths", {
