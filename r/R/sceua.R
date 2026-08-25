@@ -88,6 +88,11 @@ sceua <- function(
   if (length(lower) == 0L) {
     stop("At least one parameter is required.")
   }
+  if (any(upper <= lower)) {
+    stop(
+      "Each upper bound must be strictly greater than the matching lower bound."
+    )
+  }
   if (!is.null(initial)) {
     checkmate::assert_numeric(
       initial,
@@ -95,6 +100,46 @@ sceua <- function(
       any.missing = FALSE,
       len = length(lower)
     )
+    if (any(initial < lower) || any(initial > upper)) {
+      stop("`initial` must lie within `lower` and `upper`.")
+    }
+  }
+
+  max_evaluations <- checkmate::assert_int(
+    max_evaluations,
+    lower = 1L,
+    coerce = TRUE
+  )
+  kstop <- checkmate::assert_int(kstop, lower = 1L, upper = 9L, coerce = TRUE)
+  checkmate::assert_number(pcento, lower = 0, finite = TRUE)
+  complexes <- checkmate::assert_int(complexes, lower = 1L, coerce = TRUE)
+  points_per_complex <- checkmate::assert_int(
+    points_per_complex,
+    lower = 2L,
+    null.ok = TRUE,
+    coerce = TRUE
+  )
+  simplex_size <- checkmate::assert_int(
+    simplex_size,
+    lower = 2L,
+    null.ok = TRUE,
+    coerce = TRUE
+  )
+  evolution_steps <- checkmate::assert_int(
+    evolution_steps,
+    lower = 1L,
+    null.ok = TRUE,
+    coerce = TRUE
+  )
+  min_complexes <- checkmate::assert_int(
+    min_complexes,
+    lower = 1L,
+    null.ok = TRUE,
+    coerce = TRUE
+  )
+  checkmate::assert_number(parameter_epsilon, finite = TRUE)
+  if (parameter_epsilon <= 0) {
+    stop("`parameter_epsilon` must be positive.")
   }
 
   n <- length(lower)
@@ -111,6 +156,13 @@ sceua <- function(
     min_complexes <- complexes
   }
 
+  if (simplex_size > points_per_complex) {
+    stop("`simplex_size` must be less than or equal to `points_per_complex`.")
+  }
+  if (min_complexes > complexes) {
+    stop("`min_complexes` must be less than or equal to `complexes`.")
+  }
+
   if (length(list(...)) > 0L) {
     args <- list(...)
     original_fn <- fn
@@ -121,15 +173,15 @@ sceua <- function(
     fn = fn,
     lower = as.double(lower),
     upper = as.double(upper),
-    max_evaluations = as.integer(max_evaluations),
-    kstop = as.integer(kstop),
+    max_evaluations = max_evaluations,
+    kstop = kstop,
     pcento = as.double(pcento),
     seed = draw_sceua_seed(),
-    complexes = as.integer(complexes),
-    points_per_complex = as.integer(points_per_complex),
-    simplex_size = as.integer(simplex_size),
-    evolution_steps = as.integer(evolution_steps),
-    min_complexes = as.integer(min_complexes),
+    complexes = complexes,
+    points_per_complex = points_per_complex,
+    simplex_size = simplex_size,
+    evolution_steps = evolution_steps,
+    min_complexes = min_complexes,
     include_initial = !is.null(initial),
     initial_point = if (is.null(initial)) NULL else as.double(initial),
     parameter_epsilon = as.double(parameter_epsilon)
