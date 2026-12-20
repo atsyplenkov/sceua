@@ -50,7 +50,7 @@ jobs:
         with:
           cache: true
           cache-version: 1
-          extra-packages: any::rcmdcheck, any::rextendr, any::tomledit
+          extra-packages: any::rcmdcheck, any::rextendr, any::tomledit, any::fs
           needs: check
           working-directory: r
 
