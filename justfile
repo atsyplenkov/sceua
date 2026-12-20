@@ -38,14 +38,15 @@ build-rs-release:
 build-r-release:
     #!/usr/bin/env bash
     set -euxo pipefail
-    cp r/src/rust/Cargo.toml r/src/rust/Cargo.toml.bak
+    backup=$(mktemp -d)
+    cp r/src/rust/{Cargo.toml,Cargo.lock,vendor-config.toml,vendor.tar.xz} "$backup/"
     cleanup() {
-        mv r/src/rust/Cargo.toml.bak r/src/rust/Cargo.toml
+        mv "$backup"/* r/src/rust/
+        rmdir "$backup"
         rm -rf r/src/rust/rust r/src/rust/vendor r/src/.cargo
     }
     trap cleanup EXIT
-    cd r && Rscript bootstrap.R
-    cd ..
+    (cd r && Rscript bootstrap.R)
     R CMD build r
 
 # Run Rust benchmarks for the core SCE-UA crate
@@ -97,44 +98,20 @@ document:
             r/src/sceua.so
     }
     trap cleanup EXIT
-    cd r && Rscript bootstrap.R
-    cd ..
+    (cd r && Rscript bootstrap.R)
     Rscript -e "devtools::document(pkg = 'r')"
 
 # Build and test the R package.
-# Bootstraps and vendors the Rust workspace into the R package source,
-# then restores the original development Cargo.toml on exit.
-test-r:
-    #!/usr/bin/env bash
-    set -euxo pipefail
-    cp r/src/rust/Cargo.toml r/src/rust/Cargo.toml.bak
-    cleanup() {
-        mv r/src/rust/Cargo.toml.bak r/src/rust/Cargo.toml
-        rm -rf r/src/rust/rust r/src/rust/vendor r/src/.cargo
-    }
-    trap cleanup EXIT
-    cd r && Rscript bootstrap.R
-    cd ..
-    R CMD build r
+test-r: build-r-release
     R CMD check --as-cran sceua_*.tar.gz
     rm -rf sceua_*.tar.gz sceua.Rcheck
 
 # Build and install the R package locally.
-install-r:
+install-r: build-r-release
     #!/usr/bin/env bash
     set -euxo pipefail
-    cp r/src/rust/Cargo.toml r/src/rust/Cargo.toml.bak
-    cleanup() {
-        mv r/src/rust/Cargo.toml.bak r/src/rust/Cargo.toml
-        rm -rf r/src/rust/rust r/src/rust/vendor r/src/.cargo
-        rm -f sceua_*.tar.gz
-    }
-    trap cleanup EXIT
-    cd r && Rscript bootstrap.R
-    cd ..
-    R CMD build r
+    trap 'rm -f sceua_*.tar.gz' EXIT
     R CMD INSTALL sceua_*.tar.gz
-    rm -rf sceua_*.tar.gz
 
 # Render the documentation website (syncs the Rust README first)
 render:
