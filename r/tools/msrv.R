@@ -57,11 +57,12 @@ no_rustc_msg <- c(
   "-------------------------------------------------------------------"
 )
 
-# Add {user}/.cargo/bin to path before checking
-new_path <- paste0(
+# On Windows rustup defaults to USERPROFILE, which can differ from R's HOME.
+rust_home <- Sys.getenv("USERPROFILE", unset = Sys.getenv("HOME"))
+new_path <- paste(
   Sys.getenv("PATH"),
-  ":",
-  paste0(Sys.getenv("HOME"), "/.cargo/bin")
+  file.path(rust_home, ".cargo", "bin"),
+  sep = .Platform$path.sep
 )
 
 # set the path with the new path

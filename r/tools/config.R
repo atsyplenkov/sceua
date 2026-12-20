@@ -27,7 +27,7 @@ if (!is_not_cran) {
 .cran_flags <- if (vendor_exists) {
   "-j 2 --offline"
 } else {
-  ""
+  "-j 2"
 }
 
 .profile <- if (is_debug) {
