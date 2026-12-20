@@ -12,6 +12,8 @@ Description: Provides an 'R' interface to a 'Rust' implementation of the
     for calibrating hydrological and environmental models and follows the
     algorithm proposed by Duan et al. (1992) <doi:10.1029/91WR02985>.
 License: MIT + file LICENSE
+Copyright: Anatoly Tsyplenkov and the authors of the bundled Rust crates.
+    See inst/COPYRIGHTS for authors, copyright holders and license notices.
 URL: https://github.com/atsyplenkov/sceua/, https://anatolii.nz/sceua/
 BugReports: https://github.com/atsyplenkov/sceua/issues/
 Encoding: UTF-8
