@@ -1,4 +1,16 @@
 # see https://github.com/r-lib/pkgbuild/pull/157
+# R-universe runs bootstrap.R before installing R dependencies.
+if (nzchar(Sys.getenv("UNIVERSE_NAME"))) {
+  deps <- c("tomledit", "fs", "rextendr")
+  missing_deps <- deps[
+    !vapply(deps, requireNamespace, logical(1), quietly = TRUE)
+  ]
+
+  if (length(missing_deps) > 0) {
+    install.packages(missing_deps, repos = "https://cloud.r-project.org")
+  }
+}
+
 if (!requireNamespace("tomledit")) {
   stop("bootstrap.R requires `tomledit` to be installed.")
 }
