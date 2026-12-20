@@ -5,3 +5,4 @@ docs/**
 .pi/
 
 *.tar.gz
+*.Rcheck/
