@@ -11,8 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Call R objective functions positionally so objectives like `function(par) ...`
   work regardless of argument name.
-- Prefer the original R objective error over a generic non-finite failure when
-  a callback stops or returns an invalid value.
+- Preserve the original R error condition when an objective stops. Native
+  validation errors now reach R without printing Rust panic diagnostics.
 - Reject non-scalar and non-numeric objective results with a clear error.
 - Validate bound ordering, initial points within bounds, and control arguments
   in `sceua()` before calling into Rust.
@@ -21,6 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Catching errors on each objective call adds overhead for inexpensive
+  objectives.
+- Include authors and license notices for the bundled Rust dependencies.
+- Look for rustup tools in the Windows user profile during configuration
+  and compilation.
+- Install missing bootstrap dependencies on R-universe before vendoring.
 - Point the package URL at https://anatolii.nz/sceua/.
 - Silence competitor output in the benchmarks vignette with `sink()` instead of
   `capture.output()`.

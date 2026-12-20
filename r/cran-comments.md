@@ -1,25 +1,26 @@
-## Test environments
+## Update from 0.1.1
 
-* local Arch Linux, R 4.6.0 (release) with `--as-cran`
-* Winbuilder: R-oldrelease 4.5.3 (ucrt), Windows Server 2022 x64
-* GitHub Actions: macOS-latest, windows-latest, ubuntu-latest (release, oldrel-1)
-  via `r-lib/actions/check-r-package@v2`
+Version 0.1.2 calls objective functions positionally, preserves R errors
+raised by the objective and validates inputs before optimization. The
+exported function signature is unchanged. The CRAN package index listed
+no reverse dependencies on 2026-12-20.
 
 ## R CMD check results
 
-0 errors | 0 warnings | 1 note
+Linux x86_64, R 4.6.2, `R CMD check --as-cran`: 0 errors | 0 warnings |
+1 note. CRAN incoming feasibility passed using the cloud.r-project.org
+mirror. All 30 test assertions passed.
 
-### Resubmission
-
-This maintenance release responds to the CRAN Additional issues report for the
-BDR `donttest` check, which failed during package installation.
-
-CRAN incoming feasibility also flags `Duan`, `SCE`, `UA`, `et`, `al`, and `hydrological` as possibly misspelled words in DESCRIPTION. These are an author name, well-known acronyms, and correct English.
+The compilation flags NOTE concerns `-Werror=format-security`, `-Wformat`,
+`-Wp,-D_FORTIFY_SOURCE=3`, `-march=x86-64` and `-mno-omit-leaf-frame-pointer`.
+All five flags come from the system R installation (`R CMD config CFLAGS`).
 
 ## Dependencies
 
-Rust dependencies are vendored via `rextendr::vendor_crates()` and built offline with `cargo build --offline`. No Rust crates are downloaded during installation. The source tarball is approximately 0.55 MB. Development-only Rust dependencies and benchmarks are stripped from the bootstrapped CRAN source before vendoring and remain available in the repository's Rust crate.
+The source tarball includes all 11 third-party Rust crates. The Copyright
+field in DESCRIPTION points to `inst/COPYRIGHTS` for authors and license
+notices. Installation uses `cargo build -j 2 --offline`.
 
-## MSRV
-
-Minimum supported Rust version is 1.81, declared in `DESCRIPTION` (`SystemRequirements`) and enforced by `configure` via `tools/config.R`. This corrects the previously overstated 1.91.1 requirement.
+Offline installation succeeded with Cargo and rustc 1.95.0, with both
+tools at 1.81.0, and with Cargo 1.71.1 and rustc 1.81.0. The minimum
+rustc version is 1.81.
