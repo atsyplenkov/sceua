@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Look for rustup tools in the Windows user profile during configuration
   and compilation.
 - Install missing bootstrap dependencies on R-universe before vendoring.
+- Switch the R tests from `testthat` to `tinytest` to reduce test dependencies.
 - Point the package URL at https://anatolii.nz/sceua/.
 - Silence competitor output in the benchmarks vignette with `sink()` instead of
   `capture.output()`.

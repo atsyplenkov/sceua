@@ -9,13 +9,16 @@ no reverse dependencies on 2026-12-20.
 
 Linux x86_64, R 4.6.2, `R CMD check --as-cran`: 0 errors | 0 warnings |
 1 note. CRAN incoming feasibility passed using the cloud.r-project.org
-mirror. All 30 test assertions passed.
+mirror. All 30 assertions passed with tinytest.
 
 The compilation flags NOTE concerns `-Werror=format-security`, `-Wformat`,
 `-Wp,-D_FORTIFY_SOURCE=3`, `-march=x86-64` and `-mno-omit-leaf-frame-pointer`.
 All five flags come from the system R installation (`R CMD config CFLAGS`).
 
 ## Dependencies
+
+The test suite now uses tinytest in place of testthat. This reduces the
+dependencies needed to run the tests. Runtime dependencies are unchanged.
 
 The source tarball includes all 11 third-party Rust crates. The Copyright
 field in DESCRIPTION points to `inst/COPYRIGHTS` for authors and license

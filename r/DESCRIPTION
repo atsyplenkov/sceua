@@ -26,6 +26,5 @@ SystemRequirements: Cargo (Rust's package manager), rustc (>= 1.81)
 Imports:
     checkmate
 Suggests:
-    testthat (>= 3.0.0)
-Config/testthat/edition: 3
+    tinytest (>= 1.2.4)
 Config/roxygen2/version: 8.0.0
