@@ -53,14 +53,16 @@ test_that("sceua passes extra arguments to the objective", {
 })
 
 test_that("sceua preserves objective errors", {
+  failure <- simpleError("objective exploded")
   expect_error(
     sceua(
-      fn = function(x) stop("objective exploded", call. = FALSE),
+      fn = function(x) stop(failure),
       lower = c(-1, -1),
       upper = c(1, 1),
       max_evaluations = 10L
     ),
-    "objective exploded"
+    "^objective exploded$",
+    class = "simpleError"
   )
 })
 
@@ -83,6 +85,14 @@ test_that("sceua rejects non-scalar and non-numeric objective results", {
       max_evaluations = 10L
     ),
     "single numeric value"
+  )
+})
+
+test_that("native failures reach R as conditions", {
+  expect_error(
+    sceua(function(x) Inf, lower = 0, upper = 1),
+    "non-finite value",
+    class = "extendr_error"
   )
 })
 

@@ -169,8 +169,14 @@ sceua <- function(
     fn <- function(x) do.call(original_fn, c(list(x), args))
   }
 
+  # Return NaN to stop the optimizer, then rethrow the original R condition.
+  objective_error <- NULL
+  on_error <- function(e) {
+    objective_error <<- e
+    NaN
+  }
   result <- sceua_minimize(
-    fn = fn,
+    fn = function(x) tryCatch(fn(x), error = on_error),
     lower = as.double(lower),
     upper = as.double(upper),
     max_evaluations = max_evaluations,
@@ -186,6 +192,14 @@ sceua <- function(
     initial_point = if (is.null(initial)) NULL else as.double(initial),
     parameter_epsilon = as.double(parameter_epsilon)
   )
+
+  if (!is.null(objective_error)) {
+    stop(objective_error)
+  }
+  if (inherits(result, "extendr_error")) {
+    result$message <- result$value
+    stop(result)
+  }
 
   result$par <- stats::setNames(result$par, names(lower))
   history <- data.frame(
