@@ -1,4 +1,4 @@
-library(testthat)
-library(sceua)
-
-test_check("sceua")
+if (requireNamespace("testthat", quietly = TRUE)) {
+  library(sceua)
+  testthat::test_check("sceua")
+}
